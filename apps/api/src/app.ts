@@ -1,17 +1,13 @@
 import { Hono } from "hono";
 //　ここ
 import { sql } from "drizzle-orm";
-import { createDb } from "@repo/db";
-
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is not defined");
-}
-
-const db = createDb(databaseUrl);
+import { db } from "./lib/db.js";
+import { userRoute } from "./routes/users.js";
+import { corsMiddleware } from "./middleware/cors.js";
 
 export const app = new Hono()
+  .use("*", corsMiddleware)
+
   .get("/", (c) => {
     return c.text("Hello Hono!");
   })
@@ -38,6 +34,8 @@ export const app = new Hono()
         503,
       );
     }
-  });
+  })
+
+  .route("/users", userRoute);
 
 export type AppType = typeof app;
