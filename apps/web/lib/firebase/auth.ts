@@ -3,26 +3,26 @@ import {
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
+  type User,
 } from "firebase/auth";
 import { auth } from "./client";
 
 // 新規登録
-export async function signUpWithEmail(
-  name: string,
-  email: string,
-  password: string,
-) {
+export async function signUpWithEmail(email: string, password: string) {
   const userCredential = await createUserWithEmailAndPassword(
     auth,
     email,
     password,
   );
 
-  await updateProfile(userCredential.user, {
+  return userCredential;
+}
+
+// プロフィール更新（名前）
+export function updateUserProfile(user: User, name: string) {
+  return updateProfile(user, {
     displayName: name.trim(),
   });
-
-  return userCredential;
 }
 
 // メール認証

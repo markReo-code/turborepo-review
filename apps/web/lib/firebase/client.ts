@@ -2,12 +2,12 @@ import { getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCB32qyCHnDCRM7b0-hP0lDvWks0bS1pmU",
-  authDomain: "turborepo-review.firebaseapp.com",
-  projectId: "turborepo-review",
-  storageBucket: "turborepo-review.firebasestorage.app",
-  messagingSenderId: "536942528348",
-  appId: "1:536942528348:web:6e202d1982228115016399",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 // Initialize Firebase

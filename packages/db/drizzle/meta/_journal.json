@@ -8,6 +8,13 @@
       "when": 1793681836708,
       "tag": "0000_dark_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794121496408,
+      "tag": "0001_amusing_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }
