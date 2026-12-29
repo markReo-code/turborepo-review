@@ -33,7 +33,9 @@ type AuthState =
       user: null;
     };
 
-type AuthContextValue = AuthState;
+type AuthContextValue = AuthState & {
+  applyRegisteredUser: (firebaseUser: User, user: AppUser) => void;
+};
 
 type AuthProviderProps = {
   children: React.ReactNode;
@@ -48,6 +50,22 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     firebaseUser: null,
     status: "loading",
   });
+
+  // 登録済みユーザーを反映させる関数
+  const applyRegisteredUser = (firebaseUser: User, user: AppUser) => {
+    // 現在ログインしているユーザーと一致するか確認
+    if (auth.currentUser?.uid !== firebaseUser.uid) return;
+
+    // DBのユーザーとFirebaseのユーザーが一致するか確認
+    if (firebaseUser.uid !== user.firebaseUid) return;
+
+    // 認証状態を更新する
+    setAuthState({
+      status: "authenticated",
+      firebaseUser,
+      user,
+    });
+  };
 
   // 動作検証用
   useEffect(() => {
@@ -121,7 +139,9 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={authState}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ ...authState, applyRegisteredUser }}>
+      {children}
+    </AuthContext.Provider>
   );
 };
 

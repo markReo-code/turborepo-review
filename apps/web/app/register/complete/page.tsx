@@ -56,9 +56,14 @@ const CompleteRegistrationPage = () => {
     const { name } = values;
 
     try {
+      // Firebaseのプロフィールを更新する
       await updateUserProfile(firebaseUser, name);
 
-      await registerUser(firebaseUser, name);
+      // DBにユーザーを登録し、登録済みユーザー情報を取得する
+      const user = await registerUser(firebaseUser, name);
+
+      // AuthProviderの認証状態を更新する
+      authState.applyRegisteredUser(firebaseUser, user);
 
       router.replace("/");
     } catch (error) {
