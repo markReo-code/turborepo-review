@@ -10,12 +10,15 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Controller, useForm } from "react-hook-form";
-import z from "zod";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { signUpWithEmail, updateUserProfile } from "@/lib/firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { type User } from "firebase/auth";
+import Link from "next/link";
+import { LoaderCircle } from "lucide-react";
+import { registerUser } from "@/lib/api/users";
 
 const signupSchema = z.object({
   name: z
@@ -41,6 +44,8 @@ const RegisterPage = () => {
   const router = useRouter();
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  // PendingRegistration → Firebaseアカウント作成後のユーザー情報を保持している状態,
+  // null → 	Firebaseアカウントがまだ作成されていない（初期状態）
   const [pendingRegistration, setPendingRegistration] =
     useState<PendingRegistration | null>(null);
 
@@ -88,30 +93,15 @@ const RegisterPage = () => {
       // Firebaseのプロフィール情報を更新する
       await updateUserProfile(user, name);
 
-      // 2. 登録したユーザーの ID トークンを取得する
-      const idToken = await user.getIdToken();
-
-      // 3. トークンを付けて Hono API を呼ぶ
-      const response = await fetch("http://localhost:8080/users", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`,
-        },
-        body: JSON.stringify({
-          name: name,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("APIへのリクエストが失敗しました");
-      }
+      await registerUser(user, name);
 
       return router.push("/");
     } catch (error) {
       // アカウント作成後の失敗は、後続処理の再試行を促す
       if (registration) {
-        setError("アカウントは作成済みです。登録の続きを再試行してください。");
+        setError(
+          "登録を完了できませんでした。時間をおいて、もう一度お試しください。",
+        );
         return;
       }
 
@@ -241,8 +231,24 @@ const RegisterPage = () => {
             disabled={isSubmitting}
             className="flex items-center justify-center w-full h-auto text-lg leading-none py-4 px-2 mt-6"
           >
-            アカウントを作成する
+            {isSubmitting ? (
+              <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+            ) : pendingRegistration ? (
+              "もう一度試す"
+            ) : (
+              "アカウントを作成する"
+            )}
           </Button>
+
+          <span className="block w-full text-base text-center mt-[18px]">
+            既にアカウントをお持ちですか？
+            <Link
+              href="/login"
+              className="pl-[8px] text-[#777777] underline underline-offset-2"
+            >
+              ログイン
+            </Link>
+          </span>
         </form>
       </div>
     </div>
